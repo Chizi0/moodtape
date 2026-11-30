@@ -5,6 +5,8 @@
  * a small interface so it can be swapped for Supabase later without touching the UI.
  */
 
+import { CheckInSchema, type CheckIn } from "./checkin";
+
 export type EntrySource = "typed" | "voice" | "mixed";
 
 export interface JournalEntry {
@@ -15,6 +17,8 @@ export interface JournalEntry {
   /** ISO 8601 timestamps. */
   createdAt: string;
   updatedAt: string;
+  /** The mood check-in done after writing, if any. */
+  checkIn?: CheckIn;
 }
 
 export interface EntryInput {
@@ -39,16 +43,28 @@ export const STORAGE_KEY = "moodtape.entries.v1";
 
 const EMPTY: readonly JournalEntry[] = Object.freeze([]);
 
-function isEntry(value: unknown): value is JournalEntry {
-  if (!value || typeof value !== "object") return false;
+/** Validate one stored entry; returns null if it's unusable. A bad check-in is dropped, not the entry. */
+function toEntry(value: unknown): JournalEntry | null {
+  if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
-  return (
+  const valid =
     typeof v.id === "string" &&
     typeof v.text === "string" &&
     (v.source === "typed" || v.source === "voice" || v.source === "mixed") &&
     typeof v.createdAt === "string" &&
-    typeof v.updatedAt === "string"
-  );
+    typeof v.updatedAt === "string";
+  if (!valid) return null;
+
+  const entry: JournalEntry = {
+    id: v.id as string,
+    text: v.text as string,
+    source: v.source as EntrySource,
+    createdAt: v.createdAt as string,
+    updatedAt: v.updatedAt as string,
+  };
+  const checkIn = CheckInSchema.safeParse(v.checkIn);
+  if (checkIn.success) entry.checkIn = checkIn.data;
+  return entry;
 }
 
 function newestFirst(entries: JournalEntry[]): JournalEntry[] {
@@ -79,7 +95,9 @@ export function createEntryStore({
       const raw = s.getItem(STORAGE_KEY);
       if (raw) {
         const data: unknown = JSON.parse(raw);
-        if (Array.isArray(data)) parsed = data.filter(isEntry);
+        if (Array.isArray(data)) {
+          parsed = data.map(toEntry).filter((e): e is JournalEntry => e !== null);
+        }
       }
     } catch {
       // Unreadable or corrupt storage: start from an empty journal rather than crash.
@@ -133,6 +151,14 @@ export function createEntryStore({
         source: input.source,
         updatedAt: now().toISOString(),
       };
+      write(list().map((e) => (e.id === id ? updated : e)));
+      return updated;
+    },
+
+    setCheckIn(id: string, checkIn: CheckIn): JournalEntry {
+      const existing = list().find((e) => e.id === id);
+      if (!existing) throw new EntryStorageError("That entry no longer exists.");
+      const updated: JournalEntry = { ...existing, checkIn };
       write(list().map((e) => (e.id === id ? updated : e)));
       return updated;
     },

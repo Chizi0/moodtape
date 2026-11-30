@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEntries, useHydrated } from "@/hooks/useEntries";
 import { formatDay, formatTime } from "@/lib/format";
+import { MOOD_INFO } from "@/lib/mood";
 
 const SOURCE_LABEL = { typed: "Typed", voice: "Spoken", mixed: "Typed + spoken" } as const;
 
@@ -38,7 +39,14 @@ export default function JournalPage() {
                 className="block rounded-2xl border border-foreground/10 p-5 transition-colors hover:border-foreground/30"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="font-semibold">{formatDay(entry.createdAt)}</h2>
+                  <h2 className="font-semibold">
+                    {entry.checkIn && (
+                      <span className="mr-2" title={MOOD_INFO[entry.checkIn.label].name}>
+                        {MOOD_INFO[entry.checkIn.label].emoji}
+                      </span>
+                    )}
+                    {formatDay(entry.createdAt)}
+                  </h2>
                   <span className="text-xs text-foreground/50">
                     {formatTime(entry.createdAt)} · {SOURCE_LABEL[entry.source]}
                   </span>

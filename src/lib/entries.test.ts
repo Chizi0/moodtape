@@ -7,6 +7,7 @@ import {
   STORAGE_KEY,
   type KeyValueStorage,
 } from "./entries";
+import { buildCheckIn } from "./checkin";
 
 function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage & {
   data: Record<string, string>;
@@ -61,6 +62,39 @@ describe("entry store", () => {
     expect(updated.createdAt).toBe(entry.createdAt);
     expect(updated.updatedAt > entry.updatedAt).toBe(true);
     expect(store.get(entry.id)).toEqual(updated);
+  });
+
+  it("saves a check-in on an entry and reads it back", () => {
+    const storage = memoryStorage();
+    const store = makeStore(storage);
+    const entry = store.create({ text: "great day", source: "typed" });
+    const checkIn = buildCheckIn({
+      mood: { valence: 0.7, energy: 0.6 },
+      need: "keep",
+      reflection: "Sounds like a good one.",
+      answers: [{ prompt: "How do you feel?", answer: "Happy" }],
+      now: new Date("2026-11-30T12:00:00Z"),
+    });
+
+    store.setCheckIn(entry.id, checkIn);
+
+    expect(makeStore(storage).get(entry.id)?.checkIn).toEqual(checkIn);
+  });
+
+  it("keeps an entry but drops a malformed check-in", () => {
+    const raw = JSON.stringify([
+      {
+        id: "x",
+        text: "ok",
+        source: "typed",
+        createdAt: "2026-01-01",
+        updatedAt: "2026-01-01",
+        checkIn: { mood: "bad" },
+      },
+    ]);
+    const [entry] = makeStore(memoryStorage({ [STORAGE_KEY]: raw })).list();
+    expect(entry.text).toBe("ok");
+    expect(entry.checkIn).toBeUndefined();
   });
 
   it("removes entries", () => {

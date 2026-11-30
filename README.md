@@ -8,7 +8,7 @@ it is, or **soften** it — then builds a playlist for that on the streaming pla
 of your choice. Save it with a name and date, and a mood sticker marks the day on
 your calendar.
 
-> **Status:** early development. You can write or dictate journal entries (saved in your browser); mood check-ins and playlists are next.
+> **Status:** early development. You can write or dictate journal entries and do an AI mood check-in (saved in your browser). Playlists are next.
 
 ## How it works
 

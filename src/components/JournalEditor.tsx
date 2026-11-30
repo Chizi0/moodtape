@@ -44,11 +44,17 @@ export function JournalEditor({ entry }: Props) {
     if (!canSave) return;
     const input = { text, source: mergeSource(typed, dictated) };
     try {
-      if (entry) entryStore.update(entry.id, input);
-      else entryStore.create(input);
       setDone(true);
-      router.push("/journal");
+      if (entry) {
+        entryStore.update(entry.id, input);
+        router.push("/journal");
+      } else {
+        // A new entry goes straight on to the mood check-in.
+        const created = entryStore.create(input);
+        router.push(`/journal/${created.id}/check-in`);
+      }
     } catch (err) {
+      setDone(false);
       setSaveError(err instanceof EntryStorageError ? err.message : "Couldn't save your entry.");
     }
   }
