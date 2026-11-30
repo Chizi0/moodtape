@@ -3,7 +3,7 @@
 Phases 1–5 make up the MVP: the full journal → playlist loop on Spotify.
 
 - [x] **Phase 0 — Setup:** Next.js scaffold, repo, README, licence, CI
-- [ ] **Phase 1 — Journal:** text entry, voice-to-text, save entries
+- [x] **Phase 1 — Journal:** text entry, voice-to-text, save entries (on-device for now; Supabase sync to follow)
 - [ ] **Phase 2 — Check-in:** AI follow-up questions; store mood (valence, energy) and need (lift / keep / soften)
 - [ ] **Phase 3 — Playlist engine:** AI picks 15–25 songs that move from the current mood toward the target
 - [ ] **Phase 4 — Spotify:** login, match each song via search, create the playlist, open it in Spotify

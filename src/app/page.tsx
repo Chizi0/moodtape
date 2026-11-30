@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const steps = [
   { title: "Journal", body: "Type or speak about your day." },
   { title: "Check in", body: "Answer a few questions about what you need right now." },
@@ -26,6 +28,13 @@ export default function Home() {
           </li>
         ))}
       </ol>
+
+      <Link
+        href="/journal/new"
+        className="self-start rounded-full bg-foreground px-6 py-3 font-medium text-background"
+      >
+        Start journaling
+      </Link>
     </main>
   );
 }
