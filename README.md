@@ -37,7 +37,7 @@ your calendar.
 Requires Node.js 20.9 or newer.
 
 ```bash
-git clone https://github.com/Chizzy0/moodtape.git
+git clone https://github.com/Chizi0/moodtape.git
 cd moodtape
 npm install
 cp .env.example .env.local   # then fill in your keys
