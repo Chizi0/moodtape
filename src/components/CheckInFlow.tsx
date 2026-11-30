@@ -29,7 +29,7 @@ async function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Pr
 export function CheckInFlow({ entry }: { entry: JournalEntry }) {
   const [redo, setRedo] = useState(false);
   if (entry.checkIn && !redo) {
-    return <CheckInSummary checkIn={entry.checkIn} onRedo={() => setRedo(true)} />;
+    return <CheckInSummary entry={entry} checkIn={entry.checkIn} onRedo={() => setRedo(true)} />;
   }
   return <CheckInQuestions entry={entry} />;
 }

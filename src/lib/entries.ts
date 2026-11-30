@@ -6,6 +6,7 @@
  */
 
 import { CheckInSchema, type CheckIn } from "./checkin";
+import { PlaylistSchema, type Playlist } from "./playlist";
 
 export type EntrySource = "typed" | "voice" | "mixed";
 
@@ -19,6 +20,8 @@ export interface JournalEntry {
   updatedAt: string;
   /** The mood check-in done after writing, if any. */
   checkIn?: CheckIn;
+  /** The most recent playlist made from the check-in, if any. */
+  playlist?: Playlist;
 }
 
 export interface EntryInput {
@@ -64,6 +67,8 @@ function toEntry(value: unknown): JournalEntry | null {
   };
   const checkIn = CheckInSchema.safeParse(v.checkIn);
   if (checkIn.success) entry.checkIn = checkIn.data;
+  const playlist = PlaylistSchema.safeParse(v.playlist);
+  if (playlist.success) entry.playlist = playlist.data;
   return entry;
 }
 
@@ -158,7 +163,17 @@ export function createEntryStore({
     setCheckIn(id: string, checkIn: CheckIn): JournalEntry {
       const existing = list().find((e) => e.id === id);
       if (!existing) throw new EntryStorageError("That entry no longer exists.");
+      // A new check-in means a new mood, so any playlist made for the old one is dropped.
       const updated: JournalEntry = { ...existing, checkIn };
+      delete updated.playlist;
+      write(list().map((e) => (e.id === id ? updated : e)));
+      return updated;
+    },
+
+    setPlaylist(id: string, playlist: Playlist): JournalEntry {
+      const existing = list().find((e) => e.id === id);
+      if (!existing) throw new EntryStorageError("That entry no longer exists.");
+      const updated: JournalEntry = { ...existing, playlist };
       write(list().map((e) => (e.id === id ? updated : e)));
       return updated;
     },

@@ -81,6 +81,29 @@ describe("entry store", () => {
     expect(makeStore(storage).get(entry.id)?.checkIn).toEqual(checkIn);
   });
 
+  it("saves a playlist on an entry and reads it back", () => {
+    const storage = memoryStorage();
+    const store = makeStore(storage);
+    const entry = store.create({ text: "long day", source: "typed" });
+    const playlist = {
+      title: "Floor Time",
+      description: "For melting into the floor.",
+      tracks: [{ title: "Song", artist: "Artist", stage: "start" as const }],
+      createdAt: "2026-11-30T12:00:00.000Z",
+    };
+
+    store.setPlaylist(entry.id, playlist);
+
+    expect(makeStore(storage).get(entry.id)?.playlist).toEqual(playlist);
+
+    // Redoing the check-in clears the playlist made for the old mood.
+    store.setCheckIn(
+      entry.id,
+      buildCheckIn({ mood: { valence: 0, energy: 0 }, need: "keep", reflection: "ok", answers: [] }),
+    );
+    expect(store.get(entry.id)?.playlist).toBeUndefined();
+  });
+
   it("keeps an entry but drops a malformed check-in", () => {
     const raw = JSON.stringify([
       {

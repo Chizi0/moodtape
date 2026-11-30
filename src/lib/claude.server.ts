@@ -55,6 +55,8 @@ export async function generateStructured<Schema extends z.ZodType>(args: {
   prompt: string;
   /** Cancels the API call, e.g. when the browser disconnects. */
   signal?: AbortSignal;
+  /** Defaults to "low": quick, conversational steps. */
+  effort?: "low" | "medium" | "high";
 }): Promise<z.infer<Schema>> {
   const anthropic = getClient();
   let response;
@@ -62,8 +64,7 @@ export async function generateStructured<Schema extends z.ZodType>(args: {
     response = await anthropic.beta.messages.parse({
       model: MODEL,
       max_tokens: 8000,
-      // Short, conversational task: low effort keeps the check-in quick.
-      output_config: { effort: "low", format: betaZodOutputFormat(args.schema) },
+      output_config: { effort: args.effort ?? "low", format: betaZodOutputFormat(args.schema) },
       // If a safety classifier declines, retry on Anthropic's recommended fallback model.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",

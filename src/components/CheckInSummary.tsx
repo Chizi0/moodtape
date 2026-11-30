@@ -2,9 +2,19 @@
 
 import Link from "next/link";
 import type { CheckIn } from "@/lib/checkin";
+import type { JournalEntry } from "@/lib/entries";
 import { DEFAULT_NEED_OPTIONS, MOOD_INFO, moodLabel } from "@/lib/mood";
+import { PlaylistPanel } from "./PlaylistPanel";
 
-export function CheckInSummary({ checkIn, onRedo }: { checkIn: CheckIn; onRedo: () => void }) {
+export function CheckInSummary({
+  entry,
+  checkIn,
+  onRedo,
+}: {
+  entry: JournalEntry;
+  checkIn: CheckIn;
+  onRedo: () => void;
+}) {
   const mood = MOOD_INFO[checkIn.label];
   const target = MOOD_INFO[moodLabel(checkIn.target)];
 
@@ -35,12 +45,7 @@ export function CheckInSummary({ checkIn, onRedo }: { checkIn: CheckIn; onRedo: 
         </div>
       </dl>
 
-      <div className="rounded-2xl border border-dashed border-foreground/20 p-5">
-        <p className="font-medium">Your playlist</p>
-        <p className="mt-1 text-sm text-foreground/60">
-          Playlist recommendations are coming in the next update.
-        </p>
-      </div>
+      <PlaylistPanel entry={entry} />
 
       <div className="flex flex-wrap gap-3">
         <Link href="/journal" className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background">
