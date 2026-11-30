@@ -1,0 +1,70 @@
+# Moodtape
+
+> A journal that turns your day into a playlist.
+
+Write or speak about your day. Moodtape asks a couple of questions to understand
+how you feel and what you need right now — to **lift** your mood, **keep** it where
+it is, or **soften** it — then builds a playlist for that on the streaming platform
+of your choice. Save it with a name and date, and a mood sticker marks the day on
+your calendar.
+
+> **Status:** early development (Phase 0 — project setup). Nothing works end to end yet.
+
+## How it works
+
+1. **Journal** — type an entry or record it with your voice.
+2. **Check in** — answer 2–3 short questions about your state of mind and what you need.
+3. **Mood model** — your entry is placed on two axes, *valence* (sad ↔ happy) and
+   *energy* (calm ↔ excited), plus a direction: lift, keep, or soften.
+4. **Playlist** — an AI model picks songs that move from where you are toward where
+   you want to be; each song is matched on your streaming service and saved as a playlist.
+5. **Calendar** — each day gets a sticker for its mood, so you can look back and reopen
+   any entry or playlist.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| App | [Next.js](https://nextjs.org) (App Router), TypeScript, Tailwind CSS — web first, installable as a PWA |
+| AI | [Claude API](https://docs.anthropic.com) for mood analysis, questions and song selection |
+| Data & auth | [Supabase](https://supabase.com) (Postgres with row-level security) |
+| Music | Spotify Web API first; Apple Music, YouTube Music and Deezer later |
+| Voice | Browser Web Speech API (with a hosted transcription option later) |
+| Hosting | [Vercel](https://vercel.com) |
+
+## Getting started
+
+Requires Node.js 20.9 or newer.
+
+```bash
+git clone https://github.com/Chizzy0/moodtape.git
+cd moodtape
+npm install
+cp .env.example .env.local   # then fill in your keys
+npm run dev
+```
+
+Open <http://127.0.0.1:3000>.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run lint` | Lint with ESLint |
+| `npm run typecheck` | Type-check with TypeScript |
+
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Privacy
+
+Journal entries are personal. Moodtape is designed so that each user can only read
+their own data, entries are sent to the AI provider only for analysis, and you can
+export or delete everything at any time.
+
+## License
+
+[MIT](LICENSE)
