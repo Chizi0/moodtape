@@ -44,10 +44,21 @@ export const PlaylistRequestSchema = z.object({
 });
 export type PlaylistRequest = z.infer<typeof PlaylistRequestSchema>;
 
+/** A copy of the playlist saved in the user's Spotify account. */
+export const SpotifySaveSchema = z.object({
+  id: z.string(),
+  url: z.string(),
+  added: z.number(),
+  missing: z.array(z.object({ title: z.string(), artist: z.string() })),
+  savedAt: z.string(),
+});
+export type SpotifySave = z.infer<typeof SpotifySaveSchema>;
+
 /** What gets saved on the entry. */
 export const PlaylistSchema = PlaylistOutputSchema.extend({
   preferences: z.string().optional(),
   createdAt: z.string(),
+  spotify: SpotifySaveSchema.optional(),
 });
 export type Playlist = z.infer<typeof PlaylistSchema>;
 

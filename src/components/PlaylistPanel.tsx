@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { EntryStorageError, type JournalEntry } from "@/lib/entries";
 import {
   MAX_PREFERENCES_LENGTH,
@@ -14,6 +14,7 @@ import {
 } from "@/lib/playlist";
 import { entryStore } from "@/hooks/useEntries";
 import { savePreferences, usePreferences } from "@/hooks/usePreferences";
+import { SpotifySave } from "./SpotifySave";
 
 export function PlaylistPanel({ entry }: { entry: JournalEntry }) {
   const prefs = usePreferences();
@@ -160,13 +161,22 @@ export function PlaylistPanel({ entry }: { entry: JournalEntry }) {
             );
           })}
 
+          {prefs.platform === "spotify" ? (
+            <Suspense fallback={null}>
+              <SpotifySave entry={entry} playlist={playlist} />
+            </Suspense>
+          ) : (
+            <p className="text-xs text-foreground/50">
+              Saving straight to {PLATFORM_INFO[prefs.platform].name} isn&apos;t available yet. Tap a song to find it there,
+              or switch to Spotify to save the whole playlist.
+            </p>
+          )}
+
           <div className="flex flex-wrap items-center gap-3 border-t border-foreground/10 pt-4">
             <button type="button" onClick={() => setEditing(true)} className="rounded-full border border-foreground/20 px-4 py-2 text-sm">
               Make a new playlist
             </button>
-            <p className="text-xs text-foreground/50">
-              Tap a song to find it on {PLATFORM_INFO[prefs.platform].name}. Saving straight to your account comes next.
-            </p>
+            <p className="text-xs text-foreground/50">Tap a song to find it on {PLATFORM_INFO[prefs.platform].name}.</p>
           </div>
         </div>
       )}
