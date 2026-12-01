@@ -137,6 +137,11 @@ export function createLibraryStore({
       write(list().filter((p) => p.id !== id));
     },
 
+    /** Replace the whole library, e.g. with the copy loaded from the user's account. */
+    replaceAll(items: SavedPlaylist[]): void {
+      write(items);
+    },
+
     subscribe(listener: () => void): () => void {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -150,6 +155,11 @@ export function createLibraryStore({
 }
 
 export type LibraryStore = ReturnType<typeof createLibraryStore>;
+
+export function parseSavedPlaylist(value: unknown): SavedPlaylist | null {
+  const parsed = SavedPlaylistSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
 
 function newestFirst(items: SavedPlaylist[]): SavedPlaylist[] {
   return [...items].sort((a, b) => b.savedAt.localeCompare(a.savedAt));

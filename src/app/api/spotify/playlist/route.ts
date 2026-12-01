@@ -4,6 +4,7 @@ import { readJson } from "@/lib/api.server";
 import { MAX_TRACKS } from "@/lib/playlist";
 import { mapLimit } from "@/lib/spotify-match";
 import { clearSession, freshSession, SpotifyClient, SpotifyError, writeSession } from "@/lib/spotify.server";
+import { requireUser } from "@/lib/auth.server";
 
 const RequestSchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -16,6 +17,9 @@ const RequestSchema = z.object({
 
 /** Creates a private playlist in the user's Spotify account with every song that can be found. */
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   const body = await readJson(request, RequestSchema);
   if ("response" in body) return body.response;
   const { title, description, tracks } = body.data;

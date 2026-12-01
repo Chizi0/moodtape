@@ -2,10 +2,16 @@ import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { authorizeUrl, spotifyConfig, SpotifyError, writeLoginState } from "@/lib/spotify.server";
 import { safeReturnTo } from "@/lib/spotify-match";
+import { requireUser } from "@/lib/auth.server";
 
 /** Starts Spotify login. Usage: /api/auth/spotify/login?returnTo=/journal/abc/check-in */
-export function GET(request: NextRequest) {
+export async function GET(request: NextRequest) {
   const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"));
+
+  const auth = await requireUser();
+  if (!auth.ok) {
+    return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(returnTo)}`, request.url));
+  }
 
   let config;
   try {

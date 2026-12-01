@@ -47,7 +47,7 @@ export const STORAGE_KEY = "moodtape.entries.v1";
 const EMPTY: readonly JournalEntry[] = Object.freeze([]);
 
 /** Validate one stored entry; returns null if it's unusable. A bad check-in is dropped, not the entry. */
-function toEntry(value: unknown): JournalEntry | null {
+export function parseEntry(value: unknown): JournalEntry | null {
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
   const valid =
@@ -101,7 +101,7 @@ export function createEntryStore({
       if (raw) {
         const data: unknown = JSON.parse(raw);
         if (Array.isArray(data)) {
-          parsed = data.map(toEntry).filter((e): e is JournalEntry => e !== null);
+          parsed = data.map(parseEntry).filter((e): e is JournalEntry => e !== null);
         }
       }
     } catch {
@@ -180,6 +180,11 @@ export function createEntryStore({
 
     remove(id: string): void {
       write(list().filter((e) => e.id !== id));
+    },
+
+    /** Replace every entry, e.g. with the copy loaded from the user's account. */
+    replaceAll(entries: JournalEntry[]): void {
+      write(entries);
     },
 
     subscribe(listener: () => void): () => void {

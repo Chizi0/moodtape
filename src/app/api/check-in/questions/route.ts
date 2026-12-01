@@ -3,6 +3,7 @@ import { errorResponse, readJson } from "@/lib/api.server";
 import { QuestionsOutputSchema, QuestionsRequestSchema, type QuestionsOutput } from "@/lib/checkin";
 import { generateStructured, journalBlock } from "@/lib/claude.server";
 import { DEFAULT_NEED_OPTIONS, normalizeMood, NEEDS } from "@/lib/mood";
+import { requireUser } from "@/lib/auth.server";
 
 const SYSTEM = `You are the check-in step of Moodtape, a journaling app that turns how someone feels into a music playlist.
 
@@ -20,6 +21,9 @@ Return:
 - supportNote: null, unless the entry suggests the writer may be in crisis or at risk of harming themselves or others. Then a brief, kind sentence encouraging them to reach out to someone they trust or a local crisis line.`;
 
 export async function POST(request: Request) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   const body = await readJson(request, QuestionsRequestSchema);
   if ("response" in body) return body.response;
 

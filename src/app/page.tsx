@@ -43,6 +43,12 @@ export default function Home() {
           Library
         </Link>
       </div>
+
+      <footer className="text-xs text-foreground/50">
+        <Link href="/privacy" className="underline underline-offset-4">
+          Privacy
+        </Link>
+      </footer>
     </main>
   );
 }
