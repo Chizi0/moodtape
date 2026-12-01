@@ -154,7 +154,7 @@ export default function AccountPage() {
             type="button"
             onClick={signOut}
             disabled={busy !== null}
-            className="self-start rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background disabled:opacity-50"
+            className="self-start rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-foreground disabled:opacity-50"
           >
             {busy === "signout" ? "Signing out…" : "Sign out"}
           </button>

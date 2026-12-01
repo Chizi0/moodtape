@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { CheckIn } from "@/lib/checkin";
 import type { JournalEntry } from "@/lib/entries";
-import { DEFAULT_NEED_OPTIONS, MOOD_INFO, moodLabel } from "@/lib/mood";
+import { DEFAULT_NEED_OPTIONS, MOOD_INFO, MOOD_STYLES, moodLabel } from "@/lib/mood";
 import { PlaylistPanel } from "./PlaylistPanel";
 
 export function CheckInSummary({
@@ -16,12 +16,13 @@ export function CheckInSummary({
   onRedo: () => void;
 }) {
   const mood = MOOD_INFO[checkIn.label];
-  const target = MOOD_INFO[moodLabel(checkIn.target)];
+  const targetLabel = moodLabel(checkIn.target);
+  const target = MOOD_INFO[targetLabel];
 
   return (
     <div className="flex flex-col gap-6">
       <header className="flex items-center gap-4">
-        <span aria-hidden className="text-6xl leading-none">
+        <span aria-hidden className={`rounded-3xl p-3 text-6xl leading-none ${MOOD_STYLES[checkIn.label].tint}`}>
           {mood.emoji}
         </span>
         <div>
@@ -40,6 +41,7 @@ export function CheckInSummary({
         <div className="rounded-2xl border border-foreground/10 p-4">
           <dt className="text-xs uppercase tracking-widest text-foreground/50">Playlist heads toward</dt>
           <dd className="mt-1 font-medium">
+            <span aria-hidden className={`mr-1.5 inline-block size-2.5 rounded-full ${MOOD_STYLES[targetLabel].dot}`} />
             {target.emoji} {target.name}
           </dd>
         </div>
@@ -48,7 +50,7 @@ export function CheckInSummary({
       <PlaylistPanel entry={entry} />
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/journal" className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background">
+        <Link href="/journal" className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-foreground">
           Back to journal
         </Link>
         <button type="button" onClick={onRedo} className="rounded-full border border-foreground/20 px-5 py-2 text-sm">

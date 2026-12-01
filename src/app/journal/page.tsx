@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEntries, useHydrated } from "@/hooks/useEntries";
 import { formatDay, formatTime } from "@/lib/format";
-import { MOOD_INFO } from "@/lib/mood";
+import { MOOD_INFO, MOOD_STYLES } from "@/lib/mood";
 
 const SOURCE_LABEL = { typed: "Typed", voice: "Spoken", mixed: "Typed + spoken" } as const;
 
@@ -17,7 +17,7 @@ export default function JournalPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Journal</h1>
         <Link
           href="/journal/new"
-          className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background"
+          className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-foreground"
         >
           New entry
         </Link>
@@ -36,7 +36,9 @@ export default function JournalPage() {
             <li key={entry.id}>
               <Link
                 href={`/journal/${entry.id}`}
-                className="block rounded-2xl border border-foreground/10 p-5 transition-colors hover:border-foreground/30"
+                className={`block rounded-2xl border border-l-4 border-foreground/10 bg-surface p-5 transition-colors hover:border-foreground/30 ${
+                  entry.checkIn ? MOOD_STYLES[entry.checkIn.label].edge : ""
+                }`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-semibold">

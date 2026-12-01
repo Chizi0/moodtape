@@ -65,7 +65,7 @@ export function SaveToLibrary({ entry }: { entry: JournalEntry }) {
         <button
           type="submit"
           disabled={!name.trim()}
-          className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background disabled:opacity-40"
+          className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground disabled:opacity-40"
         >
           Save
         </button>

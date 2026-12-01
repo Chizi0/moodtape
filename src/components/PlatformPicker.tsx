@@ -13,7 +13,7 @@ export function PlatformPicker({ value, onChange }: { value: Platform; onChange:
           aria-checked={value === p}
           onClick={() => onChange(p)}
           className={`rounded-full px-3 py-1 transition-colors ${
-            value === p ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground"
+            value === p ? "bg-accent text-accent-foreground" : "text-foreground/70 hover:text-foreground"
           }`}
         >
           {PLATFORM_INFO[p].name}

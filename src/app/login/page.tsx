@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { Logo } from "@/components/Logo";
 
 const ERRORS: Record<string, string> = {
   link: "That sign-in link didn't work. It may have expired, been used already, or been opened in a different browser. Request a new one below.",
@@ -13,9 +14,7 @@ const ERRORS: Record<string, string> = {
 export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-8 px-4 py-16 sm:px-6">
-      <Link href="/" className="font-semibold tracking-tight">
-        Moodtape
-      </Link>
+      <Logo />
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>
@@ -91,7 +90,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={state === "sending"}
-        className="rounded-full bg-foreground px-5 py-3 font-medium text-background disabled:opacity-50"
+        className="rounded-full bg-accent px-5 py-3 font-medium text-accent-foreground disabled:opacity-50"
       >
         {state === "sending" ? "Sending…" : "Email me a sign-in link"}
       </button>

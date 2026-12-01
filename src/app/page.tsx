@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 
 const steps = [
   { title: "Journal", body: "Type or speak about your day." },
@@ -13,7 +14,9 @@ export default function Home() {
         <p className="text-sm font-medium uppercase tracking-widest text-foreground/60">
           Your mood journal
         </p>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Moodtape</h1>
+        <h1>
+          <Logo size="lg" href={null} />
+        </h1>
         <p className="text-lg text-foreground/80">
           A journal that turns your day into a playlist.
         </p>
@@ -30,7 +33,7 @@ export default function Home() {
       </ol>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Link href="/journal/new" className="rounded-full bg-foreground px-6 py-3 font-medium text-background">
+        <Link href="/journal/new" className="rounded-full bg-accent px-6 py-3 font-medium text-accent-foreground">
           Start journaling
         </Link>
         <Link href="/journal" className="text-sm text-foreground/70 underline underline-offset-4">

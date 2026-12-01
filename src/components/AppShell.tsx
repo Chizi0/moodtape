@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SyncManager } from "./SyncManager";
+import { Logo } from "./Logo";
 
 const LINKS = [
   { href: "/journal", label: "Journal" },
@@ -14,9 +15,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 pb-16 sm:px-6">
       <nav className="flex items-center justify-between gap-3 py-5">
         <div className="flex items-center gap-3">
-          <Link href="/" className="font-semibold tracking-tight">
-            Moodtape
-          </Link>
+          <Logo />
           <SyncManager />
         </div>
         <div className="flex items-center gap-4 text-sm sm:gap-5">

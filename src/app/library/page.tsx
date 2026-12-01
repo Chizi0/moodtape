@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useHydrated } from "@/hooks/useEntries";
 import { useLibrary } from "@/hooks/useLibrary";
 import { formatDay } from "@/lib/format";
-import { MOOD_INFO } from "@/lib/mood";
+import { MOOD_INFO, MOOD_STYLES } from "@/lib/mood";
 
 export default function LibraryPage() {
   const items = useLibrary();
@@ -23,7 +23,7 @@ export default function LibraryPage() {
           <p className="mt-1 text-sm text-foreground/60">
             After a check-in, make a playlist and save it with a name to keep it here.
           </p>
-          <Link href="/journal/new" className="mt-4 inline-block rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background">
+          <Link href="/journal/new" className="mt-4 inline-block rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-foreground">
             Write an entry
           </Link>
         </div>
@@ -35,7 +35,7 @@ export default function LibraryPage() {
               <li key={item.id}>
                 <Link
                   href={`/library/${item.id}`}
-                  className="flex h-full flex-col gap-2 rounded-2xl border border-foreground/10 p-5 transition-colors hover:border-foreground/30"
+                  className={`flex h-full flex-col gap-2 rounded-2xl border border-foreground/10 p-5 transition-colors hover:border-foreground/30 ${MOOD_STYLES[item.mood].tint}`}
                 >
                   <span aria-hidden className="text-3xl leading-none" title={mood.name}>
                     {mood.emoji}

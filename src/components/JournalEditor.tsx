@@ -143,7 +143,7 @@ export function JournalEditor({ entry }: Props) {
           <button
             type="submit"
             disabled={!canSave}
-            className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity disabled:opacity-40"
+            className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-foreground transition-opacity disabled:opacity-40"
           >
             {entry ? "Save changes" : "Save entry"}
           </button>

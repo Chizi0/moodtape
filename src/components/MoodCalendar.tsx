@@ -21,7 +21,7 @@ import {
 } from "@/lib/calendar";
 import type { JournalEntry } from "@/lib/entries";
 import { formatDay, formatTime } from "@/lib/format";
-import { MOOD_INFO, moodLabel, type MoodLabel } from "@/lib/mood";
+import { MOOD_INFO, MOOD_STYLES, moodLabel, type MoodLabel } from "@/lib/mood";
 import { useEntries } from "@/hooks/useEntries";
 import { useLibrary } from "@/hooks/useLibrary";
 
@@ -109,16 +109,14 @@ export function MoodCalendar() {
                       aria-label={label}
                       aria-pressed={selected}
                       className={`flex aspect-square w-full flex-col items-center justify-start gap-0.5 rounded-xl p-1 transition-colors sm:p-1.5 ${
-                        selected
-                          ? "bg-foreground/15 ring-2 ring-foreground/60"
-                          : dayEntries
-                            ? "bg-foreground/5 hover:bg-foreground/10"
-                            : "hover:bg-foreground/5"
-                      } ${cell.inMonth ? "" : "opacity-35"}`}
+                        sticker ? MOOD_STYLES[sticker].tint : dayEntries ? "bg-foreground/5" : ""
+                      } ${selected ? "ring-2 ring-foreground/70" : "hover:ring-1 hover:ring-foreground/20"} ${
+                        cell.inMonth ? "" : "opacity-35"
+                      }`}
                     >
                       <span
                         className={`text-xs tabular-nums ${
-                          isToday ? "rounded-full bg-foreground px-1.5 font-semibold text-background" : "text-foreground/60"
+                          isToday ? "rounded-full bg-accent px-1.5 font-semibold text-accent-foreground" : "text-foreground/60"
                         }`}
                       >
                         {cell.date.getDate()}
@@ -168,6 +166,7 @@ function MonthSummary({ counts }: { counts: Partial<Record<MoodLabel, number>> }
     <ul className="flex flex-wrap gap-2" aria-label="Moods this month">
       {present.map((m) => (
         <li key={m} className="flex items-center gap-1.5 rounded-full border border-foreground/10 px-3 py-1 text-sm">
+          <span aria-hidden className={`size-2.5 rounded-full ${MOOD_STYLES[m].dot}`} />
           <span aria-hidden>{MOOD_INFO[m].emoji}</span>
           <span>{MOOD_INFO[m].name}</span>
           <span className="tabular-nums text-foreground/50">
@@ -203,7 +202,7 @@ function DayDetail({ dayKeyValue, entries }: { dayKeyValue: string; entries: Jou
         <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/60">
           <span>No entries this day.</span>
           {dayKeyValue === dayKey(new Date()) && (
-            <Link href="/journal/new" className="rounded-full bg-foreground px-4 py-1.5 font-medium text-background">
+            <Link href="/journal/new" className="rounded-full bg-accent px-4 py-1.5 font-medium text-accent-foreground">
               Write today&apos;s entry
             </Link>
           )}
@@ -214,7 +213,14 @@ function DayDetail({ dayKeyValue, entries }: { dayKeyValue: string; entries: Jou
             const mood = entry.checkIn ? MOOD_INFO[entry.checkIn.label] : null;
             const saved = library.filter((p) => p.entryId === entry.id);
             return (
-              <li key={entry.id} className="flex flex-col gap-2 rounded-xl bg-foreground/5 p-4">
+              <li
+                key={entry.id}
+                className={`flex flex-col gap-2 rounded-xl border-l-4 p-4 ${
+                  entry.checkIn
+                    ? `${MOOD_STYLES[entry.checkIn.label].border} ${MOOD_STYLES[entry.checkIn.label].tint}`
+                    : "border-foreground/20 bg-foreground/5"
+                }`}
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-sm font-medium">
                     {mood ? `${mood.emoji} ${mood.name}` : "No check-in yet"}

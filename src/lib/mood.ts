@@ -53,6 +53,66 @@ export const MOOD_INFO: Record<MoodLabel, { name: string; emoji: string; descrip
 };
 
 /**
+ * Tailwind classes for each mood's color. Written out in full (not built from the label)
+ * so Tailwind can find them when generating CSS.
+ */
+export const MOOD_STYLES: Record<
+  MoodLabel,
+  { solid: string; tint: string; text: string; border: string; edge: string; ring: string; dot: string }
+> = {
+  energized: {
+    solid: "bg-mood-energized text-accent-foreground",
+    tint: "bg-mood-energized/15",
+    text: "text-mood-energized",
+    border: "border-mood-energized",
+    edge: "border-l-mood-energized",
+    ring: "ring-mood-energized",
+    dot: "bg-mood-energized",
+  },
+  content: {
+    solid: "bg-mood-content text-accent-foreground",
+    tint: "bg-mood-content/15",
+    text: "text-mood-content",
+    border: "border-mood-content",
+    edge: "border-l-mood-content",
+    ring: "ring-mood-content",
+    dot: "bg-mood-content",
+  },
+  tense: {
+    solid: "bg-mood-tense text-accent-foreground",
+    tint: "bg-mood-tense/15",
+    text: "text-mood-tense",
+    border: "border-mood-tense",
+    edge: "border-l-mood-tense",
+    ring: "ring-mood-tense",
+    dot: "bg-mood-tense",
+  },
+  low: {
+    solid: "bg-mood-low text-accent-foreground",
+    tint: "bg-mood-low/15",
+    text: "text-mood-low",
+    border: "border-mood-low",
+    edge: "border-l-mood-low",
+    ring: "ring-mood-low",
+    dot: "bg-mood-low",
+  },
+  neutral: {
+    solid: "bg-mood-neutral text-accent-foreground",
+    tint: "bg-mood-neutral/20",
+    text: "text-mood-neutral",
+    border: "border-mood-neutral",
+    edge: "border-l-mood-neutral",
+    ring: "ring-mood-neutral",
+    dot: "bg-mood-neutral",
+  },
+};
+
+/** CSS variable holding a mood's color, e.g. for setting --accent. */
+export function moodColorVar(label: MoodLabel): string {
+  return `var(--mood-${label})`;
+}
+
+/**
  * Where the playlist should end up, given where the user is and what they need.
  * The playlist will travel from `current` toward this target.
  */

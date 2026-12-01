@@ -12,7 +12,7 @@ import { savePreferences, usePreferences } from "@/hooks/usePreferences";
 import { EntryStorageError } from "@/lib/entries";
 import { formatDay } from "@/lib/format";
 import { MAX_NAME_LENGTH, type SavedPlaylist } from "@/lib/library";
-import { DEFAULT_NEED_OPTIONS, MOOD_INFO } from "@/lib/mood";
+import { DEFAULT_NEED_OPTIONS, MOOD_INFO, MOOD_STYLES } from "@/lib/mood";
 import { PLATFORM_INFO } from "@/lib/playlist";
 
 export default function SavedPlaylistPage() {
@@ -68,7 +68,7 @@ function SavedPlaylistView({ item }: { item: SavedPlaylist }) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex items-start gap-4">
-        <span aria-hidden className="text-5xl leading-none" title={mood.name}>
+        <span aria-hidden className={`rounded-3xl p-2.5 text-5xl leading-none ${MOOD_STYLES[item.mood].tint}`} title={mood.name}>
           {mood.emoji}
         </span>
         <div className="min-w-0 flex-1">
@@ -87,7 +87,7 @@ function SavedPlaylistView({ item }: { item: SavedPlaylist }) {
                 className="min-w-0 flex-1 rounded-xl border border-foreground/15 bg-transparent px-3 py-2 text-lg font-semibold outline-none focus:border-foreground/40"
               />
               <div className="flex gap-2">
-                <button type="submit" className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background">
+                <button type="submit" className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-foreground">
                   Save
                 </button>
                 <button

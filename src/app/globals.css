@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
+/*
+ * Moodtape colors: a soft neutral base, with one color per mood.
+ * Buttons and highlights use --accent, which follows today's mood
+ * (set by <MoodAccent />); orange (energized) until there is one.
+ * Text on mood colors is always near-black, which keeps contrast above 4.5:1 for every mood.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf8f5;
+  --foreground: #1c1917;
+  --surface: #ffffff;
+
+  --mood-energized: #f97316;
+  --mood-content: #22c55e;
+  --mood-tense: #ef4444;
+  --mood-low: #3b82f6;
+  --mood-neutral: #a8a29e;
+
+  --accent: var(--mood-energized);
+  --accent-foreground: #1c1917;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #18181b;
+    --foreground: #f5f5f4;
+    --surface: #222226;
+
+    --mood-energized: #fb923c;
+    --mood-content: #4ade80;
+    --mood-tense: #f87171;
+    --mood-low: #60a5fa;
+    --mood-neutral: #a8a29e;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-mood-energized: var(--mood-energized);
+  --color-mood-content: var(--mood-content);
+  --color-mood-tense: var(--mood-tense);
+  --color-mood-low: var(--mood-low);
+  --color-mood-neutral: var(--mood-neutral);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  transition: background-color 0.3s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

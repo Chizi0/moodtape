@@ -91,7 +91,7 @@ export function PlaylistPanel({ entry }: { entry: JournalEntry }) {
               type="button"
               onClick={generate}
               disabled={loading}
-              className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background disabled:opacity-50"
+              className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-foreground disabled:opacity-50"
             >
               {loading ? "Picking songs…" : playlist ? "Make a new playlist" : "Make my playlist"}
             </button>
