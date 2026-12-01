@@ -12,6 +12,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/journal" className="text-foreground/70 hover:text-foreground">
             Journal
           </Link>
+          <Link href="/calendar" className="text-foreground/70 hover:text-foreground">
+            Calendar
+          </Link>
           <Link href="/library" className="text-foreground/70 hover:text-foreground">
             Library
           </Link>

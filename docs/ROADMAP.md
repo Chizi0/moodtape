@@ -8,7 +8,7 @@ Phases 1–5 make up the MVP: the full journal → playlist loop on Spotify.
 - [x] **Phase 3 — Playlist engine:** AI picks 15–25 songs that move from the current mood toward the target
 - [x] **Phase 4 — Spotify:** login, match each song via search, create the playlist, open it in Spotify
 - [x] **Phase 5 — Save & library:** name + date, list of saved playlists
-- [ ] **Phase 6 — Calendar & stickers:** sticker set mapped to moods, month view, day detail
+- [x] **Phase 6 — Calendar & stickers:** sticker set mapped to moods, month view, day detail
 - [ ] **Phase 7 — Launch:** deploy to Vercel, privacy page, data export / delete, polish
 - [ ] **Phase 8 — Expand:** Apple Music, YouTube Music, Deezer; reminders; mood trends
 

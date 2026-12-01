@@ -11,7 +11,7 @@ export default function Home() {
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-10 px-6 py-16">
       <header className="flex flex-col gap-3">
         <p className="text-sm font-medium uppercase tracking-widest text-foreground/60">
-          Coming soon
+          Your mood journal
         </p>
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Moodtape</h1>
         <p className="text-lg text-foreground/80">
@@ -29,12 +29,20 @@ export default function Home() {
         ))}
       </ol>
 
-      <Link
-        href="/journal/new"
-        className="self-start rounded-full bg-foreground px-6 py-3 font-medium text-background"
-      >
-        Start journaling
-      </Link>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Link href="/journal/new" className="rounded-full bg-foreground px-6 py-3 font-medium text-background">
+          Start journaling
+        </Link>
+        <Link href="/journal" className="text-sm text-foreground/70 underline underline-offset-4">
+          Journal
+        </Link>
+        <Link href="/calendar" className="text-sm text-foreground/70 underline underline-offset-4">
+          Mood calendar
+        </Link>
+        <Link href="/library" className="text-sm text-foreground/70 underline underline-offset-4">
+          Library
+        </Link>
+      </div>
     </main>
   );
 }
