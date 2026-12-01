@@ -59,6 +59,8 @@ export const PlaylistSchema = PlaylistOutputSchema.extend({
   preferences: z.string().optional(),
   createdAt: z.string(),
   spotify: SpotifySaveSchema.optional(),
+  /** Set on an entry's playlist once it's saved to the library: the library item's id. */
+  savedId: z.string().optional(),
 });
 export type Playlist = z.infer<typeof PlaylistSchema>;
 

@@ -8,7 +8,7 @@ it is, or **soften** it — then builds a playlist for that on the streaming pla
 of your choice. Save it with a name and date, and a mood sticker marks the day on
 your calendar.
 
-> **Status:** early development. You can write or dictate journal entries and do an AI mood check-in, and get a mood-matched playlist with links to Spotify, Apple Music or YouTube Music (all saved in your browser), and save playlists straight to your Spotify account. Naming and organising saved playlists is next.
+> **Status:** early development. You can write or dictate journal entries and do an AI mood check-in, and get a mood-matched playlist with links to Spotify, Apple Music or YouTube Music (all saved in your browser), save playlists straight to your Spotify account, and keep named, dated playlists in your library. The mood calendar is next.
 
 ## How it works
 

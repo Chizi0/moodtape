@@ -2,19 +2,14 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { EntryStorageError, type JournalEntry } from "@/lib/entries";
-import {
-  MAX_PREFERENCES_LENGTH,
-  PLATFORM_INFO,
-  PLATFORMS,
-  searchUrl,
-  STAGE_INFO,
-  STAGES,
-  type Platform,
-  type PlaylistOutput,
-} from "@/lib/playlist";
+import { MAX_PREFERENCES_LENGTH, PLATFORM_INFO, type PlaylistOutput } from "@/lib/playlist";
 import { entryStore } from "@/hooks/useEntries";
+import { recordSpotifySave } from "@/hooks/useLibrary";
 import { savePreferences, usePreferences } from "@/hooks/usePreferences";
+import { PlatformPicker } from "./PlatformPicker";
+import { SaveToLibrary } from "./SaveToLibrary";
 import { SpotifySave } from "./SpotifySave";
+import { TrackList } from "./TrackList";
 
 export function PlaylistPanel({ entry }: { entry: JournalEntry }) {
   const prefs = usePreferences();
@@ -130,40 +125,19 @@ export function PlaylistPanel({ entry }: { entry: JournalEntry }) {
             </p>
           </header>
 
-          {STAGES.map((stage) => {
-            const tracks = playlist.tracks.filter((t) => t.stage === stage);
-            if (!tracks.length) return null;
-            const offset = playlist.tracks.indexOf(tracks[0]);
-            return (
-              <div key={stage}>
-                <h4 className="mb-2 text-xs uppercase tracking-widest text-foreground/50">{STAGE_INFO[stage].title}</h4>
-                <ol className="flex flex-col">
-                  {tracks.map((track, i) => (
-                    <li key={`${track.title}|${track.artist}`}>
-                      <a
-                        href={searchUrl(prefs.platform, track)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-baseline gap-3 rounded-lg px-2 py-2 hover:bg-foreground/5"
-                        aria-label={`${track.title} by ${track.artist}, find on ${PLATFORM_INFO[prefs.platform].name}`}
-                      >
-                        <span className="w-5 shrink-0 text-right text-xs tabular-nums text-foreground/40">{offset + i + 1}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{track.title}</span>
-                          <span className="block truncate text-sm text-foreground/60">{track.artist}</span>
-                        </span>
-                        <span aria-hidden className="text-foreground/30">↗</span>
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            );
-          })}
+          <TrackList tracks={playlist.tracks} platform={prefs.platform} />
+
+          <div className="border-t border-foreground/10 pt-4">
+            {/* Keyed so the name field resets when a new playlist is made. */}
+            <SaveToLibrary key={playlist.createdAt} entry={entry} />
+          </div>
 
           {prefs.platform === "spotify" ? (
             <Suspense fallback={null}>
-              <SpotifySave entry={entry} playlist={playlist} />
+              <SpotifySave
+                playlist={playlist}
+                onSaved={(spotify) => recordSpotifySave({ entryId: entry.id, savedId: playlist.savedId, spotify })}
+              />
             </Suspense>
           ) : (
             <p className="text-xs text-foreground/50">
@@ -181,26 +155,5 @@ export function PlaylistPanel({ entry }: { entry: JournalEntry }) {
         </div>
       )}
     </section>
-  );
-}
-
-function PlatformPicker({ value, onChange }: { value: Platform; onChange: (p: Platform) => void }) {
-  return (
-    <div role="radiogroup" aria-label="Streaming platform" className="flex rounded-full border border-foreground/15 p-0.5 text-xs">
-      {PLATFORMS.map((p) => (
-        <button
-          key={p}
-          type="button"
-          role="radio"
-          aria-checked={value === p}
-          onClick={() => onChange(p)}
-          className={`rounded-full px-3 py-1 transition-colors ${
-            value === p ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground"
-          }`}
-        >
-          {PLATFORM_INFO[p].name}
-        </button>
-      ))}
-    </div>
   );
 }

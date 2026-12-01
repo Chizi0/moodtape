@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { EntryStorageError, type JournalEntry } from "@/lib/entries";
+import { EntryStorageError } from "@/lib/entries";
 import type { Playlist, SpotifySave as SpotifySaveResult } from "@/lib/playlist";
-import { entryStore } from "@/hooks/useEntries";
 
 type Status = { configured: boolean; connected: boolean } | null;
 
@@ -17,7 +16,14 @@ const RETURN_MESSAGES: Record<string, string> = {
     "Spotify isn't set up. Check SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REDIRECT_URI and SESSION_SECRET in .env.local.",
 };
 
-export function SpotifySave({ entry, playlist }: { entry: JournalEntry; playlist: Playlist }) {
+/** Connect Spotify / Save to Spotify / Open in Spotify for one playlist. `onSaved` stores the result. */
+export function SpotifySave({
+  playlist,
+  onSaved,
+}: {
+  playlist: Pick<Playlist, "title" | "description" | "tracks" | "spotify">;
+  onSaved: (result: SpotifySaveResult) => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -62,7 +68,7 @@ export function SpotifySave({ entry, playlist }: { entry: JournalEntry; playlist
         throw new Error(data.error ?? "Couldn't save to Spotify. Try again.");
       }
       const result: SpotifySaveResult = { ...data, savedAt: new Date().toISOString() };
-      entryStore.setPlaylist(entry.id, { ...playlist, spotify: result });
+      onSaved(result);
     } catch (err) {
       setError(err instanceof EntryStorageError || err instanceof Error ? err.message : "Couldn't save to Spotify.");
     } finally {
