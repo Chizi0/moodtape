@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addMonths,
   dayKey,
+  dayMood,
   daySticker,
   entriesByDay,
   monthGrid,
@@ -94,13 +95,29 @@ describe("grouping entries", () => {
     expect(days.get("2026-11-02")?.map((e) => e.id)).toEqual(["other"]);
   });
 
-  it("uses the latest checked-in mood as the day's sticker", () => {
-    expect(daySticker(days.get("2026-11-30"))).toBe("energized");
+  it("averages the day's check-ins for its sticker, ignoring entries without one", () => {
+    // One low + one energized (and an unchecked entry) average to the middle.
+    expect(dayMood(days.get("2026-11-30"))).toEqual({ valence: 0.1, energy: 0.05, checkIns: 2 });
+    expect(daySticker(days.get("2026-11-30"))).toBe("neutral");
     expect(daySticker([unchecked])).toBeNull();
     expect(daySticker(undefined)).toBeNull();
+    expect(dayMood([unchecked])).toBeNull();
+  });
+
+  it("makes two sad check-ins and one excited one a low day", () => {
+    const day = [
+      entry("sad-1", new Date(2026, 10, 5, 9), LOW),
+      entry("sad-2", new Date(2026, 10, 5, 13), LOW),
+      entry("excited", new Date(2026, 10, 5, 20), HAPPY),
+    ];
+    expect(daySticker(day)).toBe("low");
+  });
+
+  it("uses a single check-in as is", () => {
+    expect(daySticker([entry("only", new Date(2026, 10, 6, 9), HAPPY)])).toBe("energized");
   });
 
   it("counts one sticker per day within the month", () => {
-    expect(monthMoodCounts(days, { year: 2026, month: 10 })).toEqual({ energized: 1, low: 1 });
+    expect(monthMoodCounts(days, { year: 2026, month: 10 })).toEqual({ neutral: 1, low: 1 });
   });
 });

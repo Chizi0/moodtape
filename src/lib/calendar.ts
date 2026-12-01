@@ -3,7 +3,7 @@
  * All dates are the viewer's local time, so an entry written at 11pm lands on that day.
  */
 import type { JournalEntry } from "./entries";
-import type { MoodLabel } from "./mood";
+import { moodLabel, normalizeMood, type Mood, type MoodLabel } from "./mood";
 
 /** "2026-11-30" for the local calendar day of `date`. */
 export function dayKey(date: Date | string): string {
@@ -113,9 +113,25 @@ export function entriesByDay(entries: readonly JournalEntry[]): Map<string, Jour
   return days;
 }
 
-/** The day's sticker: the mood of its most recent checked-in entry, or null if none checked in. */
+/**
+ * The day's overall mood: the average of every check-in that day, or null if none.
+ * Two sad check-ins and one excited one average out to a low day; one sad and one
+ * excited land in the middle.
+ */
+export function dayMood(dayEntries: readonly JournalEntry[] | undefined): (Mood & { checkIns: number }) | null {
+  const moods = (dayEntries ?? []).flatMap((e) => (e.checkIn ? [e.checkIn.mood] : []));
+  if (!moods.length) return null;
+  const avg = normalizeMood({
+    valence: moods.reduce((sum, m) => sum + m.valence, 0) / moods.length,
+    energy: moods.reduce((sum, m) => sum + m.energy, 0) / moods.length,
+  });
+  return { ...avg, checkIns: moods.length };
+}
+
+/** The day's sticker: the label of its averaged mood, or null if nothing was checked in. */
 export function daySticker(dayEntries: readonly JournalEntry[] | undefined): MoodLabel | null {
-  return dayEntries?.find((e) => e.checkIn)?.checkIn?.label ?? null;
+  const mood = dayMood(dayEntries);
+  return mood ? moodLabel(mood) : null;
 }
 
 /** How many days in the month landed on each mood (one sticker per day). */

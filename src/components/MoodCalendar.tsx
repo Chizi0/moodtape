@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import {
   addMonths,
   dayKey,
+  dayMood,
   daySticker,
   entriesByDay,
   localeFirstDayOfWeek,
@@ -20,7 +21,7 @@ import {
 } from "@/lib/calendar";
 import type { JournalEntry } from "@/lib/entries";
 import { formatDay, formatTime } from "@/lib/format";
-import { MOOD_INFO, type MoodLabel } from "@/lib/mood";
+import { MOOD_INFO, moodLabel, type MoodLabel } from "@/lib/mood";
 import { useEntries } from "@/hooks/useEntries";
 import { useLibrary } from "@/hooks/useLibrary";
 
@@ -181,12 +182,22 @@ function MonthSummary({ counts }: { counts: Partial<Record<MoodLabel, number>> }
 function DayDetail({ dayKeyValue, entries }: { dayKeyValue: string; entries: JournalEntry[] }) {
   const library = useLibrary();
   const date = parseDayKey(dayKeyValue)!;
+  const overall = dayMood(entries);
+  const overallInfo = overall ? MOOD_INFO[moodLabel(overall)] : null;
 
   return (
     <section aria-labelledby="day-heading" className="flex flex-col gap-3 rounded-2xl border border-foreground/10 p-5">
-      <h2 id="day-heading" className="font-semibold">
-        {formatDay(date)}
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="day-heading" className="font-semibold">
+          {formatDay(date)}
+        </h2>
+        {overall && overallInfo && overall.checkIns > 1 && (
+          <p className="text-sm text-foreground/70">
+            Overall {overallInfo.emoji} <strong className="font-medium">{overallInfo.name}</strong>
+            <span className="text-foreground/50"> · average of {overall.checkIns} check-ins</span>
+          </p>
+        )}
+      </div>
 
       {entries.length === 0 ? (
         <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/60">
