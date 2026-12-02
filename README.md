@@ -51,7 +51,7 @@ Open <http://127.0.0.1:3000>. Without Supabase keys, the app runs in local-only 
 | Service | What to do | `.env.local` keys |
 |---|---|---|
 | **Anthropic** | Create an API key at console.anthropic.com | `ANTHROPIC_API_KEY` |
-| **Supabase** | Create a project. Run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) in the SQL Editor. Under Authentication → URL Configuration, set Site URL to `http://127.0.0.1:3000` and add `http://127.0.0.1:3000/auth/callback` to Redirect URLs. | `NEXT_PUBLIC_SUPABASE_URL` (base URL, no `/rest/v1`), `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (never the secret key) |
+| **Supabase** | Create a project. Run the scripts in [`supabase/migrations/`](supabase/migrations/) in order (0001, 0002, 0003) in the SQL Editor. Turn off **Allow new users to sign up** after creating your own account (invite others from Authentication → Users). Under Authentication → URL Configuration, set Site URL to `http://127.0.0.1:3000` and add `http://127.0.0.1:3000/auth/callback` to Redirect URLs. | `NEXT_PUBLIC_SUPABASE_URL` (base URL, no `/rest/v1`), `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (never the secret key) |
 | **Spotify** | Create an app at developer.spotify.com/dashboard with redirect URI `http://127.0.0.1:3000/api/auth/spotify/callback` and the Web API enabled. | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REDIRECT_URI` |
 | **Session secret** | Generate with `openssl rand -hex 32` | `SESSION_SECRET` |
 | **Access (optional)** | Comma-separated emails allowed to sign in | `ALLOWED_EMAILS` |
