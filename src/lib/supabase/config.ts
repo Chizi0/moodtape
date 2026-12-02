@@ -11,16 +11,3 @@ export const PROTECTED_PATHS = ["/journal", "/calendar", "/library", "/account"]
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
-
-/** Emails allowed to sign in, from ALLOWED_EMAILS (comma-separated). Empty means anyone. */
-export function allowedEmails(): string[] {
-  return (process.env.ALLOWED_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-export function isEmailAllowed(email: string | undefined | null): boolean {
-  const allowed = allowedEmails();
-  return allowed.length === 0 || (!!email && allowed.includes(email.trim().toLowerCase()));
-}

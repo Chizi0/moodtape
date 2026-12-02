@@ -4,6 +4,7 @@ import { ClaudeError, generateStructured, journalBlock } from "@/lib/claude.serv
 import { MOOD_INFO, moodLabel, type Mood } from "@/lib/mood";
 import { cleanPlaylist, MAX_PER_ARTIST, PlaylistOutputSchema, PlaylistRequestSchema } from "@/lib/playlist";
 import { requireUser } from "@/lib/auth.server";
+import { enforceLimit } from "@/lib/rate-limit.server";
 
 const SYSTEM = `You are the music curator in Moodtape, a journaling app that turns how someone feels into a playlist.
 
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
 
   const body = await readJson(request, PlaylistRequestSchema);
   if ("response" in body) return body.response;
+
+  const limited = await enforceLimit(auth, "playlist");
+  if (limited) return limited;
 
   const { entryText, checkIn, preferences } = body.data;
   const prompt = `${journalBlock(entryText)}

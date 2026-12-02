@@ -1,12 +1,24 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAllowedRequestOrigin } from "@/lib/origin";
 import { isProtectedPath, supabaseConfig } from "@/lib/supabase/config";
 
 /**
- * Runs before matching requests: refreshes the Supabase login session cookies and
- * sends signed-out visitors from app sections to the sign-in page.
+ * Runs before matching requests: blocks actions started by other websites, refreshes the
+ * Supabase login session cookies, and sends signed-out visitors to the sign-in page.
  */
 export async function proxy(request: NextRequest) {
+  if (
+    !isAllowedRequestOrigin({
+      method: request.method,
+      origin: request.headers.get("origin"),
+      fetchSite: request.headers.get("sec-fetch-site"),
+      host: request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+    })
+  ) {
+    return NextResponse.json({ error: "This request didn't come from Moodtape." }, { status: 403 });
+  }
+
   const config = supabaseConfig();
   if (!config) return NextResponse.next(); // Local-only mode: no accounts.
 

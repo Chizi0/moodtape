@@ -47,7 +47,8 @@ export type PlaylistRequest = z.infer<typeof PlaylistRequestSchema>;
 /** A copy of the playlist saved in the user's Spotify account. */
 export const SpotifySaveSchema = z.object({
   id: z.string(),
-  url: z.string(),
+  // Only ever a link to a Spotify playlist, since it's shown as a clickable link.
+  url: z.string().regex(/^https:\/\/open\.spotify\.com\/playlist\/[A-Za-z0-9]+(\?.*)?$/),
   added: z.number(),
   missing: z.array(z.object({ title: z.string(), artist: z.string() })),
   savedAt: z.string(),
@@ -58,7 +59,8 @@ export type SpotifySave = z.infer<typeof SpotifySaveSchema>;
 export const PlaylistSchema = PlaylistOutputSchema.extend({
   preferences: z.string().optional(),
   createdAt: z.string(),
-  spotify: SpotifySaveSchema.optional(),
+  // An unusable Spotify record is dropped on its own; the playlist itself is kept.
+  spotify: SpotifySaveSchema.optional().catch(undefined),
   /** Set on an entry's playlist once it's saved to the library: the library item's id. */
   savedId: z.string().optional(),
 });

@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Server-only Spotify integration: OAuth (authorization code flow), sealed session
  * cookies, and the few Web API calls Moodtape needs.
@@ -81,11 +82,18 @@ interface Session {
   refreshToken: string;
   /** Epoch ms when the access token expires. */
   expiresAt: number;
+  /**
+   * The Moodtape account that connected this Spotify account (null in local-only mode).
+   * The connection only works for that account, so someone else signing in on the same
+   * browser can't use it.
+   */
+  ownerId: string | null;
 }
 
 export interface LoginState {
   state: string;
   returnTo: string;
+  ownerId: string | null;
 }
 
 function cookieOptions(maxAge: number) {
@@ -166,7 +174,7 @@ async function tokenRequest(params: URLSearchParams): Promise<TokenResponse> {
   return (await res.json()) as TokenResponse;
 }
 
-function toSession(token: TokenResponse, previousRefreshToken?: string): Session {
+function toSession(token: TokenResponse, ownerId: string | null, previousRefreshToken?: string): Session {
   const refreshToken = token.refresh_token ?? previousRefreshToken;
   if (!refreshToken) throw new SpotifyError("upstream", { cause: "no refresh token" });
   return {
@@ -174,25 +182,39 @@ function toSession(token: TokenResponse, previousRefreshToken?: string): Session
     refreshToken,
     // Refresh a minute early to avoid using a token as it expires.
     expiresAt: Date.now() + (token.expires_in - 60) * 1000,
+    ownerId,
   };
 }
 
-export async function exchangeCode(code: string): Promise<Session> {
+export async function exchangeCode(code: string, ownerId: string | null): Promise<Session> {
   const { redirectUri } = spotifyConfig();
   return toSession(
     await tokenRequest(new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri })),
+    ownerId,
   );
 }
 
-/** A usable session for this request, refreshed if expired. `refreshed` means the cookie must be rewritten. */
-export async function freshSession(request: NextRequest): Promise<{ session: Session; refreshed: boolean }> {
+/** The connection, if there is one and it belongs to this Moodtape user. */
+export function readOwnSession(request: NextRequest, userId: string | null): Session | null {
   const session = readSession(request);
+  return session && (session.ownerId ?? null) === userId ? session : null;
+}
+
+/**
+ * A usable session for this request and user, refreshed if expired.
+ * `refreshed` means the cookie must be rewritten.
+ */
+export async function freshSession(
+  request: NextRequest,
+  userId: string | null,
+): Promise<{ session: Session; refreshed: boolean }> {
+  const session = readOwnSession(request, userId);
   if (!session) throw new SpotifyError("not_connected");
   if (Date.now() < session.expiresAt) return { session, refreshed: false };
   const token = await tokenRequest(
     new URLSearchParams({ grant_type: "refresh_token", refresh_token: session.refreshToken }),
   );
-  return { session: toSession(token, session.refreshToken), refreshed: true };
+  return { session: toSession(token, userId, session.refreshToken), refreshed: true };
 }
 
 /* ---------- Web API ---------- */

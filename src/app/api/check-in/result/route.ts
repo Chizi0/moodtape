@@ -4,6 +4,7 @@ import { ResultOutputSchema, ResultRequestSchema } from "@/lib/checkin";
 import { generateStructured, journalBlock } from "@/lib/claude.server";
 import { normalizeMood } from "@/lib/mood";
 import { requireUser } from "@/lib/auth.server";
+import { enforceLimit } from "@/lib/rate-limit.server";
 
 const SYSTEM = `You are the check-in step of Moodtape, a journaling app that turns how someone feels into a music playlist.
 
@@ -20,6 +21,9 @@ export async function POST(request: Request) {
 
   const body = await readJson(request, ResultRequestSchema);
   if ("response" in body) return body.response;
+
+  const limited = await enforceLimit(auth, "check_in_result");
+  if (limited) return limited;
 
   const { entryText, initialMood, answers } = body.data;
   const answerLines = answers.length

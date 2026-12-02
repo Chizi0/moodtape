@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanPlaylist, MAX_TRACKS, searchUrl, type PlaylistOutput, type Track } from "./playlist";
+import { cleanPlaylist, MAX_TRACKS, PlaylistSchema, searchUrl, type PlaylistOutput, type Track } from "./playlist";
 
 function tracks(n: number, stage: Track["stage"] = "middle", prefix = "Song"): Track[] {
   return Array.from({ length: n }, (_, i) => ({ title: `${prefix} ${i}`, artist: `Artist ${prefix} ${i}`, stage }));
@@ -51,6 +51,29 @@ describe("cleanPlaylist", () => {
 
   it("falls back to a default title", () => {
     expect(cleanPlaylist({ ...playlist(tracks(10)), title: "  " })?.title).toBe("Your Moodtape");
+  });
+});
+
+describe("PlaylistSchema", () => {
+  const base = {
+    title: "T",
+    description: "D",
+    tracks: [{ title: "S", artist: "A", stage: "start" }],
+    createdAt: "2026-12-01T00:00:00.000Z",
+  };
+  const spotify = { id: "abc", added: 1, missing: [], savedAt: "2026-12-01T00:00:00.000Z" };
+
+  it("keeps a real Spotify playlist link", () => {
+    const parsed = PlaylistSchema.parse({ ...base, spotify: { ...spotify, url: "https://open.spotify.com/playlist/abc123" } });
+    expect(parsed.spotify?.url).toBe("https://open.spotify.com/playlist/abc123");
+  });
+
+  it("drops any other link but keeps the playlist", () => {
+    for (const url of ["javascript:alert(1)", "https://evil.example/playlist/x", "https://open.spotify.com.evil.example/playlist/x"]) {
+      const parsed = PlaylistSchema.parse({ ...base, spotify: { ...spotify, url } });
+      expect(parsed.spotify).toBeUndefined();
+      expect(parsed.tracks).toHaveLength(1);
+    }
   });
 });
 

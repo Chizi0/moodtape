@@ -1,5 +1,6 @@
+import "server-only";
 import { NextResponse } from "next/server";
-import { isEmailAllowed, supabaseConfig } from "./supabase/config";
+import { supabaseConfig } from "./supabase/config";
 import { serverSupabase } from "./supabase/server";
 
 export type AuthCheck = { ok: true; userId: string | null } | { ok: false; response: NextResponse };
@@ -38,4 +39,17 @@ export function requestOrigin(request: Request): string {
   const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
   const proto = request.headers.get("x-forwarded-proto") ?? (local ? "http" : "https");
   return `${proto}://${host}`;
+}
+
+/** Emails allowed to sign in, from ALLOWED_EMAILS (comma-separated). Empty means anyone. */
+export function allowedEmails(): string[] {
+  return (process.env.ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isEmailAllowed(email: string | undefined | null): boolean {
+  const allowed = allowedEmails();
+  return allowed.length === 0 || (!!email && allowed.includes(email.trim().toLowerCase()));
 }

@@ -31,6 +31,6 @@ export async function GET(request: NextRequest) {
 
   const state = randomBytes(16).toString("hex");
   const response = NextResponse.redirect(authorizeUrl(state));
-  writeLoginState(response, { state, returnTo });
+  writeLoginState(response, { state, returnTo, ownerId: auth.userId });
   return response;
 }

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJson } from "@/lib/api.server";
-import { requestOrigin } from "@/lib/auth.server";
+import { isEmailAllowed, requestOrigin } from "@/lib/auth.server";
 import { safeReturnTo } from "@/lib/spotify-match";
 import { createClient } from "@supabase/supabase-js";
-import { isEmailAllowed, supabaseConfig } from "@/lib/supabase/config";
+import { supabaseConfig } from "@/lib/supabase/config";
 
 const BodySchema = z.object({
   email: z.email().max(320),

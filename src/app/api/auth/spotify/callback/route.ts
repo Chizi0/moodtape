@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { requireUser } from "@/lib/auth.server";
 import {
   clearLoginState,
   exchangeCode,
@@ -28,12 +29,15 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   if (!saved || params.get("state") !== saved.state) return back("state");
+  // Only the Moodtape account that started connecting may finish.
+  const auth = await requireUser();
+  if (!auth.ok || auth.userId !== (saved.ownerId ?? null)) return back("state");
   if (params.get("error")) return back("denied");
   const code = params.get("code");
   if (!code) return back("denied");
 
   try {
-    const session = await exchangeCode(code);
+    const session = await exchangeCode(code, auth.userId);
     const response = back("connected");
     writeSession(response, session);
     return response;

@@ -5,6 +5,7 @@ import { MAX_TRACKS } from "@/lib/playlist";
 import { mapLimit } from "@/lib/spotify-match";
 import { clearSession, freshSession, SpotifyClient, SpotifyError, writeSession } from "@/lib/spotify.server";
 import { requireUser } from "@/lib/auth.server";
+import { enforceLimit } from "@/lib/rate-limit.server";
 
 const RequestSchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -22,10 +23,13 @@ export async function POST(request: NextRequest) {
 
   const body = await readJson(request, RequestSchema);
   if ("response" in body) return body.response;
+
+  const limited = await enforceLimit(auth, "spotify_save");
+  if (limited) return limited;
   const { title, description, tracks } = body.data;
 
   try {
-    const { session, refreshed } = await freshSession(request);
+    const { session, refreshed } = await freshSession(request, auth.userId);
     const spotify = new SpotifyClient(session.accessToken, request.signal);
 
     const matches = await mapLimit(tracks, 4, (track) => spotify.findTrack(track));

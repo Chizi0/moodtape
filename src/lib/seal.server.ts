@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Encrypt small JSON values for cookies (AES-256-GCM). Sealed values can't be read
  * or changed without the secret; anything tampered with fails to open.

@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Server-only access to the Claude API. Never import this from a client component:
  * it reads ANTHROPIC_API_KEY.
