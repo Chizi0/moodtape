@@ -21,6 +21,82 @@ your calendar.
 5. **Calendar** — each day gets a sticker for its mood, so you can look back and reopen
    any entry or playlist.
 
+## Product Requirements (PRD)
+
+> Retrospective MVP specification. Target users, KPI thresholds and launch gates are proposed for validation, not evidence of achieved outcomes.
+
+### Problem statement
+
+Music recommendations based primarily on listening history do not always reflect how listeners feel or how they want to feel in the moment. Searching for the right music can introduce unnecessary decision friction. Moodtape transforms personal reflections into intentional, context-aware music experiences through AI-powered mood analysis and playlist generation.
+
+### Target users
+
+- Primary: music enthusiasts who use music to navigate emotions, people who journal or practice daily self-reflection, and listeners who experience decision fatigue when selecting music.
+- Secondary: people developing a journaling habit or exploring the relationship between their moods and music preferences.
+
+### Goals and non-goals
+
+| Goals | Non-goals |
+| --- | --- |
+| Reduce effort required to find emotionally relevant music | Diagnose mental health conditions or provide therapy |
+| Generate personalized playlists aligned with user intent | Replace existing streaming platforms |
+| Encourage consistent self-reflection | Automatically decide how users should feel |
+| Give users control over emotional direction | Monetize sensitive journal data |
+| Build a privacy-conscious journaling experience | Make clinical claims about mood improvement |
+
+### User stories
+
+- As a user, I want to journal through text or voice so I can express myself with minimal friction.
+- As a user, I want contextual follow-up questions rather than an unexplained assumption about how I feel.
+- As a user, I want to choose whether to lift, keep or soften my mood so I retain control.
+- As a listener, I want playlists reflecting my emotional intent and music preferences.
+- As a returning user, I want to revisit named, dated playlists and previous entries through my library and calendar.
+- As a privacy-conscious user, I want to control, export and delete my personal information.
+
+### Requirements
+
+| Priority | Requirement | Acceptance criteria |
+| --- | --- | --- |
+| P0 | Text and voice journaling | Users can create and save entries using supported input methods; text remains available when speech recognition is unavailable. |
+| P0 | AI-powered check-in | Generate 2–3 contextual follow-up questions based on the entry. |
+| P0 | Mood-to-Need engine | Represent mood using valence and energy, respecting the user's selected lift, keep or soften direction. |
+| P0 | Playlist generation | Recommend 15–25 songs aligned with emotional intent and stated preferences. |
+| P0 | Spotify integration | Match recommended tracks and create a private playlist for authorized users; handle unmatched tracks and failed requests transparently. |
+| P0 | Privacy and data ownership | Disclose third-party data processing; validate account isolation and export/deletion controls before launch. |
+| P1 | Personal music preferences | Incorporate explicit preferences into recommendations. |
+| P1 | Playlist library | Allow users to name, save and revisit dated playlists. |
+| P1 | Mood calendar | Display mood stickers and provide access to previous entries. |
+| P2 | Expanded streaming integrations | Extend native playlist creation beyond Spotify; distinguish outbound links from native integrations. |
+| P2 | Mood insights | Explore historical patterns without clinical interpretation. |
+
+### Success metrics
+
+**North Star Metric:** Weekly emotionally relevant playlist experiences, defined as completed journal-to-playlist sessions that users rate as aligned with their emotional intent.
+
+| KPI | Proposed validation target |
+| --- | --- |
+| First-session activation | ≥75% of users starting their first journal-to-playlist flow complete it |
+| Playlist relevance | ≥80% positive ratings among rated playlists |
+| Playlist save rate | ≥60% of generated playlists saved |
+| Time to first playlist | Under 3 minutes median, including check-in |
+| Track matching accuracy | ≥95% correct artist and track matches on a labeled test set |
+| Seven-day retention | ≥35% of activated users return on day seven |
+| Playlist generation reliability | ≥95% successful generation requests |
+| Data isolation | Zero unauthorized cross-account access in validation tests |
+
+These targets require user research and instrumentation; they are not measured results. Use consent-based, privacy-preserving measurement without recording raw journal content in analytics. Track feedback response rates alongside relevance scores to identify selection bias.
+
+### Launch plan
+
+1. **MVP development (current stage):** text and voice journaling, AI mood check-in, Mood-to-Need playlist generation, Spotify playlist creation, library and mood calendar are documented as implemented. Public deployment is not yet confirmed.
+2. **Private beta:** deploy to a controlled environment, recruit invited users within streaming API access limits, and evaluate emotional relevance, usability, matching accuracy and failure handling. Test privacy controls and account isolation.
+3. **Launch readiness:** resolve critical issues, validate deletion and export, verify authentication and third-party integrations, establish consent-based measurement, and confirm streaming platform access requirements before expanding availability.
+4. **Growth and iteration:** expand native streaming integrations, improve personalization through explicit feedback, explore optional reminders and non-clinical mood trends, and prioritize releases using adoption, retention and research.
+
+### Product guardrails
+
+Moodtape is a personal reflection and music discovery product, not a medical or mental health service. AI mood interpretations are estimates; users retain control of emotional intent. Sensitive journal information must not be used for advertising or unnecessary tracking. Communicate AI and speech-service data processing transparently, and do not imply that recommendations diagnose or treat a condition.
+
 ## Tech stack
 
 | Area | Choice |
