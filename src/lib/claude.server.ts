@@ -49,8 +49,39 @@ function getClient(): Anthropic {
   return client;
 }
 
-/** Ask Claude for JSON matching `schema`. Throws ClaudeError on any failure. */
-export async function generateStructured<Schema extends z.ZodType>(args: {
+/** How many times to ask when a reply arrives but can't be used (cut off, or rejected by `accept`). */
+const MAX_ATTEMPTS = 2;
+
+/**
+ * Ask Claude for JSON matching `schema`, optionally post-processed by `accept`.
+ * If the reply is cut off, unparseable, or `accept` returns null, asks once more.
+ * (The SDK already retries network errors, 429s and 5xx responses itself.)
+ * Throws ClaudeError on any failure.
+ */
+export async function generateStructured<Schema extends z.ZodType, Result = z.infer<Schema>>(
+  args: Parameters<typeof callOnce<Schema>>[0] & {
+    /** Turn the reply into the final result, or return null if it isn't usable. */
+    accept?: (output: z.infer<Schema>) => Result | null;
+  },
+): Promise<Result> {
+  let lastError: ClaudeError = new ClaudeError("bad_output");
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      const output = await callOnce(args);
+      const result = args.accept ? args.accept(output) : (output as Result);
+      if (result !== null) return result;
+      lastError = new ClaudeError("bad_output");
+    } catch (error) {
+      if (!(error instanceof ClaudeError) || error.code !== "bad_output") throw error;
+      lastError = error;
+    }
+    if (args.signal?.aborted) break;
+    console.warn(`[claude] unusable reply, attempt ${attempt} of ${MAX_ATTEMPTS}`);
+  }
+  throw lastError;
+}
+
+async function callOnce<Schema extends z.ZodType>(args: {
   schema: Schema;
   system: string;
   prompt: string;

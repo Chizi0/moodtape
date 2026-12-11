@@ -8,7 +8,7 @@
 import { z } from "zod";
 import { EntryStorageError, type JournalEntry, type KeyValueStorage } from "./entries";
 import { NEEDS, type Need } from "./mood";
-import { PlaylistSchema, type SpotifySave } from "./playlist";
+import { PlaylistSchema, type Feedback, type SpotifySave } from "./playlist";
 
 export const LIBRARY_KEY = "moodtape.library.v1";
 export const MAX_NAME_LENGTH = 100;
@@ -131,6 +131,10 @@ export function createLibraryStore({
 
     setSpotify(id: string, spotify: SpotifySave): SavedPlaylist {
       return update(id, (p) => ({ ...p, playlist: { ...p.playlist, spotify } }));
+    },
+
+    setFeedback(id: string, feedback: Feedback): SavedPlaylist {
+      return update(id, (p) => ({ ...p, playlist: { ...p.playlist, feedback } }));
     },
 
     remove(id: string): void {

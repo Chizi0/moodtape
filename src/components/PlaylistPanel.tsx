@@ -4,7 +4,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { EntryStorageError, type JournalEntry } from "@/lib/entries";
 import { MAX_PREFERENCES_LENGTH, PLATFORM_INFO, type PlaylistOutput } from "@/lib/playlist";
 import { entryStore } from "@/hooks/useEntries";
-import { recordSpotifySave } from "@/hooks/useLibrary";
+import { recordFeedback, recordSpotifySave } from "@/hooks/useLibrary";
+import { PlaylistFeedback } from "./PlaylistFeedback";
 import { savePreferences, usePreferences } from "@/hooks/usePreferences";
 import { PlatformPicker } from "./PlatformPicker";
 import { SaveToLibrary } from "./SaveToLibrary";
@@ -126,6 +127,13 @@ export function PlaylistPanel({ entry }: { entry: JournalEntry }) {
           </header>
 
           <TrackList tracks={playlist.tracks} platform={prefs.platform} />
+
+          <PlaylistFeedback
+            feedback={playlist.feedback}
+            onAnswer={(fit) =>
+              recordFeedback({ entryId: entry.id, savedId: playlist.savedId, feedback: { fit, at: new Date().toISOString() } })
+            }
+          />
 
           <div className="border-t border-foreground/10 pt-4">
             {/* Keyed so the name field resets when a new playlist is made. */}
