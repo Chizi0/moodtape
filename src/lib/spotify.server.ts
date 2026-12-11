@@ -10,7 +10,7 @@ import "server-only";
  */
 import type { NextRequest, NextResponse } from "next/server";
 import { seal, unseal } from "./seal.server";
-import { filterText, isUnwantedVariant, pickBestMatch, type SongRef, type SpotifyCandidate } from "./spotify-match";
+import { findTrackWith, type SongRef, type SpotifyCandidate } from "./spotify-match";
 
 const ACCOUNTS = "https://accounts.spotify.com";
 const API = "https://api.spotify.com/v1";
@@ -281,11 +281,7 @@ export class SpotifyClient {
    * found nothing or only a live/remix version.
    */
   async findTrack(song: SongRef): Promise<SpotifyCandidate | null> {
-    const precise = await this.search(`track:${filterText(song.title)} artist:${filterText(song.artist)}`);
-    const match = pickBestMatch(song, precise);
-    if (match && !isUnwantedVariant(song.title, match.name)) return match;
-    const broad = await this.search(`${filterText(song.title)} ${filterText(song.artist)}`);
-    return pickBestMatch(song, [...precise, ...broad]);
+    return findTrackWith((q) => this.search(q), song);
   }
 
   async createPlaylist(name: string, description: string): Promise<{ id: string; url: string }> {

@@ -85,6 +85,22 @@ export function pickBestMatch(song: SongRef, candidates: SpotifyCandidate[]): Sp
   return matches.find((c) => !isUnwantedVariant(song.title, c.name)) ?? matches[0] ?? null;
 }
 
+/**
+ * Find a song using a search function: a precise field search first, then a broader one
+ * if that found nothing or only a live/remix version. Shared by the app and the
+ * matching-accuracy test, so both use exactly the same steps.
+ */
+export async function findTrackWith(
+  search: (query: string) => Promise<SpotifyCandidate[]>,
+  song: SongRef,
+): Promise<SpotifyCandidate | null> {
+  const precise = await search(`track:${filterText(song.title)} artist:${filterText(song.artist)}`);
+  const match = pickBestMatch(song, precise);
+  if (match && !isUnwantedVariant(song.title, match.name)) return match;
+  const broad = await search(`${filterText(song.title)} ${filterText(song.artist)}`);
+  return pickBestMatch(song, [...precise, ...broad]);
+}
+
 /** Text safe to use inside a Spotify field filter like track:… artist:… */
 export function filterText(s: string): string {
   return s.replace(/["':]/g, " ").replace(/\s+/g, " ").trim();

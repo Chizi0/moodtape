@@ -55,6 +55,13 @@ export const SpotifySaveSchema = z.object({
 });
 export type SpotifySave = z.infer<typeof SpotifySaveSchema>;
 
+/** The listener's answer to "Did this playlist fit how you wanted to feel?" */
+export const FeedbackSchema = z.object({
+  fit: z.enum(["yes", "no"]),
+  at: z.string(),
+});
+export type Feedback = z.infer<typeof FeedbackSchema>;
+
 /** What gets saved on the entry. */
 export const PlaylistSchema = PlaylistOutputSchema.extend({
   preferences: z.string().optional(),
@@ -63,6 +70,7 @@ export const PlaylistSchema = PlaylistOutputSchema.extend({
   spotify: SpotifySaveSchema.optional().catch(undefined),
   /** Set on an entry's playlist once it's saved to the library: the library item's id. */
   savedId: z.string().optional(),
+  feedback: FeedbackSchema.optional().catch(undefined),
 });
 export type Playlist = z.infer<typeof PlaylistSchema>;
 
@@ -112,6 +120,13 @@ export function cleanPlaylist(output: PlaylistOutput): PlaylistOutput | null {
     description: output.description.trim(),
     tracks: tracks.slice(0, MAX_TRACKS),
   };
+}
+
+/** How well playlists have fit, from the listener's own ratings. */
+export function fitSummary(playlists: readonly (Playlist | undefined)[]): { made: number; rated: number; fit: number } {
+  const made = playlists.filter(Boolean) as Playlist[];
+  const rated = made.filter((p) => p.feedback);
+  return { made: made.length, rated: rated.length, fit: rated.filter((p) => p.feedback?.fit === "yes").length };
 }
 
 /* ---------- Streaming platforms ---------- */

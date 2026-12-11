@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanPlaylist, MAX_TRACKS, PlaylistSchema, searchUrl, type PlaylistOutput, type Track } from "./playlist";
+import { cleanPlaylist, fitSummary, MAX_TRACKS, PlaylistSchema, searchUrl, type PlaylistOutput, type Track } from "./playlist";
 
 function tracks(n: number, stage: Track["stage"] = "middle", prefix = "Song"): Track[] {
   return Array.from({ length: n }, (_, i) => ({ title: `${prefix} ${i}`, artist: `Artist ${prefix} ${i}`, stage }));
@@ -90,5 +90,28 @@ describe("searchUrl", () => {
     expect(searchUrl("youtube", { title: "A&B?", artist: "C/D #1" })).toBe(
       "https://music.youtube.com/search?q=A%26B%3F%20C%2FD%20%231",
     );
+  });
+});
+
+describe("feedback", () => {
+  const base = {
+    title: "T",
+    description: "D",
+    tracks: [{ title: "S", artist: "A", stage: "start" as const }],
+    createdAt: "2026-12-01T00:00:00.000Z",
+  };
+
+  it("keeps valid feedback and drops malformed feedback without losing the playlist", () => {
+    expect(PlaylistSchema.parse({ ...base, feedback: { fit: "yes", at: "x" } }).feedback).toEqual({ fit: "yes", at: "x" });
+    const bad = PlaylistSchema.parse({ ...base, feedback: { fit: "maybe" } });
+    expect(bad.feedback).toBeUndefined();
+    expect(bad.tracks).toHaveLength(1);
+  });
+
+  it("summarises how many rated playlists fit", () => {
+    const yes = { ...base, feedback: { fit: "yes" as const, at: "x" } };
+    const no = { ...base, feedback: { fit: "no" as const, at: "x" } };
+    expect(fitSummary([yes, no, yes, base, undefined])).toEqual({ made: 4, rated: 3, fit: 2 });
+    expect(fitSummary([])).toEqual({ made: 0, rated: 0, fit: 0 });
   });
 });

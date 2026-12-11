@@ -8,6 +8,8 @@ import { libraryStore, useLibrary } from "@/hooks/useLibrary";
 import { clearLocalData, flushSync, useSyncState } from "@/hooks/useSync";
 import { browserSupabase } from "@/lib/supabase/browser";
 import { deleteAllRemoteData } from "@/lib/supabase/remote";
+import type { JournalEntry } from "@/lib/entries";
+import { fitSummary } from "@/lib/playlist";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -130,6 +132,7 @@ export default function AccountPage() {
           {entries.length} {entries.length === 1 ? "entry" : "entries"} and {library.length} saved{" "}
           {library.length === 1 ? "playlist" : "playlists"}.
         </p>
+        <FitScore entries={entries} />
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={exportData} className="rounded-full border border-foreground/20 px-4 py-2 text-sm">
             Download my data (JSON)
@@ -198,5 +201,18 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="font-semibold">{title}</h2>
       {children}
     </section>
+  );
+}
+
+/** How often playlists fit how you wanted to feel, from your own 👍/👎 answers. */
+function FitScore({ entries }: { entries: readonly JournalEntry[] }) {
+  const { made, rated, fit } = fitSummary(entries.map((e) => e.playlist));
+  if (!made) return null;
+  return (
+    <p className="text-sm text-foreground/70">
+      {rated === 0
+        ? `${made} ${made === 1 ? "playlist" : "playlists"} made. Rate them with 👍 or 👎 to see how well they fit.`
+        : `${fit} of ${rated} rated ${rated === 1 ? "playlist" : "playlists"} fit how you wanted to feel (${Math.round((fit / rated) * 100)}%).`}
+    </p>
   );
 }

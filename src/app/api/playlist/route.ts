@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { errorResponse, readJson } from "@/lib/api.server";
-import { ClaudeError, generateStructured, journalBlock } from "@/lib/claude.server";
+import { generateStructured, journalBlock } from "@/lib/claude.server";
 import { MOOD_INFO, moodLabel, type Mood } from "@/lib/mood";
 import { cleanPlaylist, MAX_PER_ARTIST, PlaylistOutputSchema, PlaylistRequestSchema } from "@/lib/playlist";
 import { requireUser } from "@/lib/auth.server";
@@ -62,10 +62,10 @@ ${preferences || "(none given)"}
       signal: request.signal,
       // Picking and ordering songs well benefits from a little more thought.
       effort: "medium",
+      // Too few usable songs after removing duplicates counts as an unusable reply: ask again.
+      accept: cleanPlaylist,
     });
-    const playlist = cleanPlaylist(output);
-    if (!playlist) throw new ClaudeError("bad_output");
-    return NextResponse.json(playlist);
+    return NextResponse.json(output);
   } catch (error) {
     return errorResponse(error);
   }

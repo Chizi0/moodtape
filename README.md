@@ -8,7 +8,7 @@ it is, or **soften** it — then builds a playlist for that on the streaming pla
 of your choice. Save it with a name and date, and a mood sticker marks the day on
 your calendar.
 
-> **Status:** early development. You can write or dictate journal entries and do an AI mood check-in, and get a mood-matched playlist with links to Spotify, Apple Music or YouTube Music (all saved in your browser), save playlists straight to your Spotify account, keep named, dated playlists in your library, and see each day's mood as a sticker on a calendar. Deployment is next.
+> **Status:** MVP complete and deployed at <https://moodtape-puce.vercel.app> for personal use (sign-in is limited to an allowlist). Write or dictate entries, do an AI mood check-in, get a mood-matched playlist, save it to Spotify, keep named, dated playlists in a library, and see each day's mood on a calendar. Installable on phones; synced across devices.
 
 ## How it works
 
@@ -88,7 +88,7 @@ These targets require user research and instrumentation; they are not measured r
 
 ### Launch plan
 
-1. **MVP development (current stage):** text and voice journaling, AI mood check-in, Mood-to-Need playlist generation, Spotify playlist creation, library and mood calendar are documented as implemented. Public deployment is not yet confirmed.
+1. **MVP development (complete):** text and voice journaling, AI mood check-in, Mood-to-Need playlist generation, Spotify playlist creation, library and mood calendar are implemented and deployed to Vercel for personal use, with accounts, sync, data export/deletion, security hardening and per-user rate limits.
 2. **Private beta:** deploy to a controlled environment, recruit invited users within streaming API access limits, and evaluate emotional relevance, usability, matching accuracy and failure handling. Test privacy controls and account isolation.
 3. **Launch readiness:** resolve critical issues, validate deletion and export, verify authentication and third-party integrations, establish consent-based measurement, and confirm streaming platform access requirements before expanding availability.
 4. **Growth and iteration:** expand native streaming integrations, improve personalization through explicit feedback, explore optional reminders and non-clinical mood trends, and prioritize releases using adoption, retention and research.

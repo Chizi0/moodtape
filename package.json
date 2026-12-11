@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval:matching": "node --experimental-strip-types --no-warnings scripts/eval-track-matching.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",

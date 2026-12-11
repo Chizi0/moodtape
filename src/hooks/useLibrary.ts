@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { createLibraryStore, LIBRARY_KEY, type SavedPlaylist } from "@/lib/library";
-import type { SpotifySave } from "@/lib/playlist";
+import type { Feedback, SpotifySave } from "@/lib/playlist";
 import { entryStore } from "./useEntries";
 
 function browserStorage(): Storage | null {
@@ -43,4 +43,13 @@ export function recordSpotifySave({ entryId, savedId, spotify }: { entryId: stri
     entryStore.setPlaylist(entryId, { ...entry.playlist, spotify });
   }
   if (savedId && libraryStore.get(savedId)) libraryStore.setSpotify(savedId, spotify);
+}
+
+/** Record whether a playlist fit, on the entry's playlist and its library copy when they're linked. */
+export function recordFeedback({ entryId, savedId, feedback }: { entryId: string; savedId?: string; feedback: Feedback }) {
+  const entry = entryStore.get(entryId);
+  if (entry?.playlist && (!savedId || entry.playlist.savedId === savedId)) {
+    entryStore.setPlaylist(entryId, { ...entry.playlist, feedback });
+  }
+  if (savedId && libraryStore.get(savedId)) libraryStore.setFeedback(savedId, feedback);
 }
